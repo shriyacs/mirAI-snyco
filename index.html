@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mirAI | Your Autonomous Travel Agent</title>
+  <meta name="description" content="Type one sentence. mirAI plans your entire trip — flights, hotels, events, outfits — and books them automatically.">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<!-- ── Top bar ── -->
+<nav class="topbar">
+  <div class="topbar-logo">
+    <span class="dot"></span>
+    <em>mirAI</em>
+  </div>
+  <div class="topbar-right">
+    <span id="topbarStatus">autonomous travel agent</span>
+    <button class="topbar-btn" onclick="miraiAgent.restart()">← new trip</button>
+  </div>
+</nav>
+
+<!-- ================================================================
+     STATE 1 — Intake
+     ================================================================ -->
+<div id="state1" class="state active">
+  <div class="intake-wrap">
+    <div class="intake-eyebrow">✦ mirAI · autonomous travel agent</div>
+    <h1 class="intake-heading">
+      Type your dream trip.<br>
+      Walk <em>away.</em>
+    </h1>
+    <p class="intake-sub">mirAI infers the rest — stay, vibe, outfits, events — then books everything on approval.</p>
+
+    <div class="prompt-row">
+      <input
+        type="text"
+        id="promptInput"
+        class="prompt-input"
+        placeholder="Tokyo for 5 days, food and history, mid budget"
+        autocomplete="off"
+      >
+      <button class="prompt-submit" onclick="handleSubmit()">Plan it →</button>
+    </div>
+
+    <div class="example-chips">
+      <button class="example-chip"
+        data-prompt="I want 5 days in Tokyo next month, just me, focused on food and old temples, nothing too touristy, mid budget"
+        onclick="setExample(this)">Tokyo · solo food trip</button>
+
+      <button class="example-chip"
+        data-prompt="Taking my partner to Lisbon for a long weekend in June, we love slow mornings, good seafood and live music"
+        onclick="setExample(this)">Lisbon · couples weekend</button>
+
+      <button class="example-chip"
+        data-prompt="3 days in NYC in July, I want art museums and really good coffee, I hate rushing, walkable only"
+        onclick="setExample(this)">NYC · museums + coffee</button>
+
+      <button class="example-chip"
+        data-prompt="Solo week in Seoul, I'm into streetwear and street food, traveling on a tight budget, late September"
+        onclick="setExample(this)">Seoul · budget street food</button>
+
+      <button class="example-chip"
+        data-prompt="Quick 4 day trip to Barcelona with a friend, we want beaches in the morning and late dinners, not too expensive"
+        onclick="setExample(this)">Barcelona · beach + dinner</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     STATE 2 — Agent thinking
+     ================================================================ -->
+<div id="state2" class="state">
+  <div class="thinking-wrap">
+    <div class="thinking-status">
+      <span class="pulse-dot"></span>
+      <span>MIRAI IS WORKING</span>
+    </div>
+
+    <div class="thinking-stream" id="thinkingStream"></div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+    <div class="progress-label">
+      <span id="progressText">stage 0</span>
+      <span>no need to wait here</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     STATE 3 — Result
+     ================================================================ -->
+<div id="state3" class="state">
+  <div class="result-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title" id="sidebarTitle">Your <em>trip</em></div>
+      <div class="sidebar-dates" id="sidebarDates"></div>
+
+      <div class="sidebar-label">Days</div>
+      <div id="dayJump"></div>
+
+      <div class="sidebar-label" style="margin-top:24px">Decisions mirAI made</div>
+      <ul class="decisions-list" id="decisionsList"></ul>
+
+      <div class="sidebar-actions">
+        <button class="sidebar-btn">Download .MD <span>↓</span></button>
+        <button class="sidebar-btn">Export to Notion <span>↗</span></button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content" id="mainContent"></main>
+  </div>
+
+  <!-- Events section rendered inside mainContent by renderer -->
+
+  <!-- Approval bar -->
+  <div class="approval-bar" id="approvalBar">
+    <div>
+      <span class="approval-label">mirAI will handle the rest</span>
+      <span class="approval-detail" id="approvalDetail">0 events · 0 outfits selected</span>
+    </div>
+    <button class="approval-cta" onclick="miraiAgent.approve()">Approve + Automate →</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     STATE 4 — Confirmation
+     ================================================================ -->
+<div id="state4" class="state">
+  <div class="confirm-wrap">
+    <div class="confirm-eyebrow">✦ mirAI executed</div>
+    <h2 class="confirm-heading">All done.<br><em>You're going.</em></h2>
+
+    <div class="confirm-actions">
+      <div class="confirm-action">
+        <span class="confirm-icon">📅</span>
+        <div>
+          <div class="confirm-text">Calendar events created for each day</div>
+          <div class="confirm-meta">Google Calendar · reminders set</div>
+        </div>
+      </div>
+      <div class="confirm-action">
+        <span class="confirm-icon">🎟</span>
+        <div>
+          <div class="confirm-text">Events registered or ticket links ready</div>
+          <div class="confirm-meta">Eventbrite confirmations sent to your email</div>
+        </div>
+      </div>
+      <div class="confirm-action">
+        <span class="confirm-icon">👗</span>
+        <div>
+          <div class="confirm-text">Outfit orders placed</div>
+          <div class="confirm-meta">Confirmation numbers logged · delivery in 3–5 days</div>
+        </div>
+      </div>
+      <div class="confirm-action">
+        <span class="confirm-icon">✈️</span>
+        <div>
+          <div class="confirm-text">Check-in reminder set</div>
+          <div class="confirm-meta">24h before departure</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="watchdog-card">
+      <h3>Watchdog is active</h3>
+      <p>
+        mirAI checks your trip daily for weather shifts, venue closures, and event cancellations.
+        If anything material changes, you'll get a summary with proposed swaps.
+        No action needed unless you want to make changes.
+      </p>
+    </div>
+
+    <button class="restart-btn" onclick="miraiAgent.restart()">← Plan another trip</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     MODAL — Clothes drilldown
+     ================================================================ -->
+<div class="modal-overlay" id="clothesModal" onclick="handleModalOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-eyebrow" id="modalEyebrow">Day 1 · Outfit</div>
+        <h2 class="modal-title" id="modalTitle">Choose your <em>look</em></h2>
+      </div>
+      <button class="modal-close" onclick="miraiOutfits.closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-status" id="modalStatus">
+        <span class="pulse-dot"></span>
+        <span>Finding options...</span>
+      </div>
+      <div class="alternatives-list" id="alternativesList"></div>
+    </div>
+    <div class="modal-footer">
+      <span class="modal-help">Tap to pick · purchase fires on approve</span>
+      <button class="modal-confirm" id="modalConfirm" onclick="miraiOutfits.confirmAlt()" disabled>Lock it in →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCRIPTS — load in dependency order
+     ================================================================ -->
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/events.js"></script>
+<script src="js/outfits.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/agent.js"></script>
+
+<script>
+  const promptInput = document.getElementById('promptInput');
+
+  function handleSubmit() {
+    miraiAgent.run(promptInput.value);
+  }
+
+  function setExample(btn) {
+    promptInput.value = btn.dataset.prompt || btn.textContent.trim();
+    promptInput.focus();
+  }
+
+  function handleModalOverlayClick(e) {
+    if (e.target.id === 'clothesModal') miraiOutfits.closeModal();
+  }
+
+  promptInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSubmit();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') miraiOutfits.closeModal();
+  });
+
+  // Update sidebar title when trip loads
+  const _origRender = window.miraiRenderer.render.bind(window.miraiRenderer);
+  window.miraiRenderer.render = function(tripData) {
+    const title = document.getElementById('sidebarTitle');
+    const dates = document.getElementById('sidebarDates');
+    if (title) title.innerHTML = `<em>${tripData.destination || 'Your trip'}</em>`;
+    if (dates) dates.textContent = tripData.dates || '';
+    _origRender(tripData);
+  };
+
+  // Auto-focus on load
+  promptInput.focus();
+</script>
+
+</body>
+</html>
